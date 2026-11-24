@@ -3,7 +3,7 @@
 A modern PHP client for the [Wildduck email server](https://github.com/nodemailer/wildduck) API with full type safety and DTO support.
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.3%2B-blue)](https://php.net)
-[![License](https://img.shields.io/badge/License-EUPL--1.2-green)](LICENSE)
+![License](https://img.shields.io/badge/License-EUPL--1.2-green)
 
 ## Features
 
@@ -140,7 +140,7 @@ $response = $client->events()->forUser($userId);
 
 ## Testing
 
-The library includes comprehensive structure tests. See [TESTING.md](TESTING.md) for:
+The library includes structure tests. See the [integration testing guide](INTEGRATION_TESTS.md) for:
 - Running tests
 - Writing integration tests
 - Test coverage information
@@ -154,10 +154,7 @@ vendor/bin/phpunit tests/Unit/Service/ServiceStructureTest.php
 
 ### Environment Variables
 
-- `WDPC_REQUEST_LOGGING` (true/false) - Enable request logging
-- `WDPC_REQUEST_LOGGING_FOLDER_PERMISSIONS` (0755) - Log folder permissions
-- `WDPC_REQUEST_LOGGING_PATTERN` - RegEx for requests to log
-- `WDPC_REQUEST_LOGGING_DIRECTORY` - Base directory for logs
+See the [environment variable reference](docs/environment-variables.md) for request logging and timeout options.
 
 ### Client Options
 
@@ -233,13 +230,13 @@ Contributions are welcome! Please see our contributing guidelines:
 
 ## License
 
-[EUPL-1.2](LICENSE) - European Union Public License
+EUPL-1.2 (European Union Public License)
 
 ## Resources
 
 - [WildDuck API Documentation](https://docs.wildduck.email/api/)
 - [Migration Guide](MIGRATION.md)
-- [Testing Guide](TESTING.md)
+- [Integration Testing Guide](INTEGRATION_TESTS.md)
 - [Changelog](CHANGELOG.md)
 
 ## Credits
