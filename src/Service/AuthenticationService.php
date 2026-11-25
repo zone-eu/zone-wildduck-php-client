@@ -8,6 +8,8 @@ use Zone\Wildduck\Dto\Authentication\AuthenticateRequestDto;
 use Zone\Wildduck\Dto\Authentication\AuthenticationResponseDto;
 use Zone\Wildduck\Dto\Authentication\PreauthRequestDto;
 use Zone\Wildduck\Dto\Authentication\PreauthResponseDto;
+use Zone\Wildduck\Dto\Authentication\RevokeAuthTokenRequestDto;
+use Zone\Wildduck\Dto\Authentication\RevokeAuthTokenResponseDto;
 use Zone\Wildduck\Dto\Shared\SuccessResponseDto;
 use Zone\Wildduck\Dto\User\UserInfoResponseDto;
 use Zone\Wildduck\Exception\ApiConnectionException;
@@ -84,5 +86,29 @@ class AuthenticationService extends AbstractService
     public function preauth(PreauthRequestDto $params, array|null $opts = null): PreauthResponseDto
     {
         return $this->requestDto('post', '/preauth', $params, PreauthResponseDto::class, $opts);
+    }
+
+    /**
+     * Revoke an authentication token by its SHA-256 hash
+     *
+     * @param string $userId
+     * @param string $tokenHash
+     * @param array|null $opts
+     * @return RevokeAuthTokenResponseDto
+     * @throws ApiConnectionException
+     * @throws AuthenticationFailedException
+     * @throws InvalidAccessTokenException
+     * @throws RequestFailedException
+     * @throws ValidationException
+     */
+    public function revokeAuthToken(string $userId, string $tokenHash, array|null $opts = null): RevokeAuthTokenResponseDto
+    {
+        return $this->requestDto(
+            'post',
+            $this->buildPath('/users/%s/revoke-auth-token', $userId),
+            new RevokeAuthTokenRequestDto($tokenHash),
+            RevokeAuthTokenResponseDto::class,
+            $opts
+        );
     }
 }
