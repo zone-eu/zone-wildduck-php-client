@@ -6,6 +6,10 @@ namespace Tests\Integration\Service;
 
 use Tests\Integration\IntegrationTestCase;
 use Zone\Wildduck\Dto\Authentication\AuthenticateRequestDto;
+use Zone\Wildduck\Dto\Authentication\RevokeAuthTokenResponseDto;
+use Zone\Wildduck\Exception\InvalidAccessTokenException;
+use Zone\Wildduck\Exception\RequestFailedException;
+use Zone\Wildduck\WildduckClient;
 use Zone\Wildduck\Dto\User\CreateUserRequestDto;
 use Zone\Wildduck\Dto\User\CreatedUserResponseDto;
 
@@ -158,5 +162,146 @@ class AuthenticationServiceIntegrationTest extends IntegrationTestCase
         $this->assertInstanceOf(\Zone\Wildduck\Dto\Authentication\PreauthResponseDto::class, $preauthResult);
         $this->assertTrue($preauthResult->success);
         $this->assertEquals($username, $preauthResult->username);
+    }
+
+    /**
+     * The revoke-auth-token route only exists on WildDuck built for
+     * active-sessions/03a. Point WILDDUCK_API_URL at such a stack and set
+     * WILDDUCK_HAS_REVOKE_AUTH_TOKEN=1 to run these tests; against any other
+     * stack they skip with that reason.
+     */
+    private function requireRevokeAuthTokenEndpoint(): void
+    {
+        if (getenv('WILDDUCK_HAS_REVOKE_AUTH_TOKEN') !== '1') {
+            $this->markTestSkipped(
+                'Requires a WildDuck running the revoke-auth-token endpoint (active-sessions/03a): '
+                . 'point WILDDUCK_API_URL at that stack and set WILDDUCK_HAS_REVOKE_AUTH_TOKEN=1.'
+            );
+        }
+    }
+
+    public function testRevokeAuthToken(): void
+    {
+        $this->requireRevokeAuthTokenEndpoint();
+
+        $username = $this->generateUniqueUsername();
+        $password = 'TestPassword123!';
+
+        $userResult = $this->client->users()->create(new CreateUserRequestDto(
+            username: $username,
+            password: $password,
+            address: $this->generateUniqueEmail()
+        ));
+        $this->createdUserId = $userResult->id;
+
+        $authResult = $this->client->authentication()->authenticate(new AuthenticateRequestDto(
+            username: $username,
+            password: $password,
+            scope: 'master',
+            token: true
+        ));
+        $this->assertTrue($authResult->success);
+        $this->assertNotEmpty($authResult->token);
+
+        $tokenHash = hash('sha256', $authResult->token);
+
+        $revoked = $this->client->authentication()->revokeAuthToken($this->createdUserId, $tokenHash);
+
+        $this->assertInstanceOf(RevokeAuthTokenResponseDto::class, $revoked);
+        $this->assertTrue($revoked->success);
+        $this->assertTrue($revoked->revoked);
+
+        // The revoked credential no longer authenticates
+        $tokenClient = new WildduckClient([
+            'api_base' => self::apiBaseUrl(),
+            'access_token' => $authResult->token,
+        ]);
+        $this->expectException(InvalidAccessTokenException::class);
+        $tokenClient->authentication()->isAuthenticated();
+    }
+
+    public function testRevokeAuthTokenReportsAlreadyAbsentCredentialAsSuccess(): void
+    {
+        $this->requireRevokeAuthTokenEndpoint();
+
+        $userResult = $this->client->users()->create(new CreateUserRequestDto(
+            username: $this->generateUniqueUsername(),
+            password: 'TestPassword123!',
+            address: $this->generateUniqueEmail()
+        ));
+        $this->createdUserId = $userResult->id;
+
+        $tokenHash = hash('sha256', 'a-credential-that-never-existed');
+
+        $result = $this->client->authentication()->revokeAuthToken($this->createdUserId, $tokenHash);
+
+        $this->assertTrue($result->success);
+        $this->assertFalse($result->revoked);
+    }
+
+    public function testRevokeAuthTokenRejectsCredentialOwnedByAnotherMailbox(): void
+    {
+        $this->requireRevokeAuthTokenEndpoint();
+
+        $ownerUsername = $this->generateUniqueUsername();
+        $ownerResult = $this->client->users()->create(new CreateUserRequestDto(
+            username: $ownerUsername,
+            password: 'TestPassword123!',
+            address: $this->generateUniqueEmail()
+        ));
+        $this->createdUserId = $ownerResult->id;
+
+        $strangerResult = $this->client->users()->create(new CreateUserRequestDto(
+            username: $this->generateUniqueUsername(),
+            password: 'TestPassword123!',
+            address: $this->generateUniqueEmail()
+        ));
+
+        try {
+            $authResult = $this->client->authentication()->authenticate(new AuthenticateRequestDto(
+                username: $ownerUsername,
+                password: 'TestPassword123!',
+                scope: 'master',
+                token: true
+            ));
+            $this->assertTrue($authResult->success);
+            $this->assertNotEmpty($authResult->token);
+
+            try {
+                $this->client->authentication()->revokeAuthToken(
+                    $strangerResult->id,
+                    hash('sha256', $authResult->token)
+                );
+                $this->fail('Expected the ownership mismatch to be refused');
+            } catch (RequestFailedException $exception) {
+                $this->assertSame(403, $exception->getCode());
+                $this->assertSame('TokenOwnershipMismatch', $exception->getErrorCode());
+            }
+
+            // The foreign credential survives the refused revocation
+            $tokenClient = new WildduckClient([
+                'api_base' => self::apiBaseUrl(),
+                'access_token' => $authResult->token,
+            ]);
+            $this->assertTrue($tokenClient->authentication()->isAuthenticated()->success);
+        } finally {
+            $this->cleanupUser($strangerResult->id);
+        }
+    }
+
+    public function testRevokeAuthTokenReportsUnknownUser(): void
+    {
+        $this->requireRevokeAuthTokenEndpoint();
+
+        try {
+            $this->client->authentication()->revokeAuthToken(
+                'ffffffffffffffffffffffff',
+                hash('sha256', 'irrelevant')
+            );
+            $this->fail('Expected the unknown user to be reported');
+        } catch (RequestFailedException $exception) {
+            $this->assertSame(404, $exception->getCode());
+            $this->assertSame('UserNotFound', $exception->getErrorCode());
+        }
     }
 }
