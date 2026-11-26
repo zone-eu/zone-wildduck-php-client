@@ -7,10 +7,12 @@ namespace Tests\Integration\Service;
 use Tests\Integration\IntegrationTestCase;
 use Zone\Wildduck\Dto\Authentication\AuthenticateRequestDto;
 use Zone\Wildduck\Dto\Authentication\RevokeAuthTokenResponseDto;
+use Zone\Wildduck\Exception\AuthenticationFailedException;
 use Zone\Wildduck\Exception\InvalidAccessTokenException;
 use Zone\Wildduck\Exception\RequestFailedException;
 use Zone\Wildduck\WildduckClient;
 use Zone\Wildduck\Dto\User\CreateUserRequestDto;
+use Zone\Wildduck\Dto\Authentication\VerifyLoginResponseDto;
 use Zone\Wildduck\Dto\User\CreatedUserResponseDto;
 
 class AuthenticationServiceIntegrationTest extends IntegrationTestCase
@@ -297,6 +299,77 @@ class AuthenticationServiceIntegrationTest extends IntegrationTestCase
             $this->client->authentication()->revokeAuthToken(
                 'ffffffffffffffffffffffff',
                 hash('sha256', 'irrelevant')
+            );
+            $this->fail('Expected the unknown user to be reported');
+        } catch (RequestFailedException $exception) {
+            $this->assertSame(404, $exception->getCode());
+            $this->assertSame('UserNotFound', $exception->getErrorCode());
+        }
+    }
+
+
+    /**
+     * The verify-login route only exists on WildDuck built for
+     * active-sessions/04a. Point WILDDUCK_API_URL at such a stack and set
+     * WILDDUCK_HAS_VERIFY_LOGIN=1 to run these tests; against any other
+     * stack they skip with that reason.
+     */
+    private function requireVerifyLoginEndpoint(): void
+    {
+        if (getenv('WILDDUCK_HAS_VERIFY_LOGIN') !== '1') {
+            $this->markTestSkipped(
+                'Requires a WildDuck running the verify-login endpoint (active-sessions/04a): '
+                . 'point WILDDUCK_API_URL at that stack and set WILDDUCK_HAS_VERIFY_LOGIN=1.'
+            );
+        }
+    }
+
+    public function testVerifyLoginWithoutSecondFactor(): void
+    {
+        $this->requireVerifyLoginEndpoint();
+
+        $userResult = $this->client->users()->create(new CreateUserRequestDto(
+            username: $this->generateUniqueUsername(),
+            password: 'TestPassword123!',
+            address: $this->generateUniqueEmail()
+        ));
+        $this->createdUserId = $userResult->id;
+
+        $result = $this->client->authentication()->verifyLogin($this->createdUserId, 'TestPassword123!');
+
+        $this->assertInstanceOf(VerifyLoginResponseDto::class, $result);
+        $this->assertTrue($result->success);
+        $this->assertSame([], $result->require2fa);
+        $this->assertNull($result->twoFactorNonce);
+        $this->assertNull($result->totpNonce);
+        $this->assertNull($result->requirePasswordChange);
+        $this->assertNull($result->passwordPwned);
+    }
+
+    public function testVerifyLoginRejectsWrongPassword(): void
+    {
+        $this->requireVerifyLoginEndpoint();
+
+        $userResult = $this->client->users()->create(new CreateUserRequestDto(
+            username: $this->generateUniqueUsername(),
+            password: 'TestPassword123!',
+            address: $this->generateUniqueEmail()
+        ));
+        $this->createdUserId = $userResult->id;
+
+        // Same exception vocabulary a failed authenticate() call carries
+        $this->expectException(AuthenticationFailedException::class);
+        $this->client->authentication()->verifyLogin($this->createdUserId, 'WrongPassword123!');
+    }
+
+    public function testVerifyLoginReportsUnknownUser(): void
+    {
+        $this->requireVerifyLoginEndpoint();
+
+        try {
+            $this->client->authentication()->verifyLogin(
+                'ffffffffffffffffffffffff',
+                'irrelevant'
             );
             $this->fail('Expected the unknown user to be reported');
         } catch (RequestFailedException $exception) {
