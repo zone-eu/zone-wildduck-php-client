@@ -10,6 +10,8 @@ use Zone\Wildduck\Dto\Authentication\PreauthRequestDto;
 use Zone\Wildduck\Dto\Authentication\PreauthResponseDto;
 use Zone\Wildduck\Dto\Authentication\RevokeAuthTokenRequestDto;
 use Zone\Wildduck\Dto\Authentication\RevokeAuthTokenResponseDto;
+use Zone\Wildduck\Dto\Authentication\VerifyLoginRequestDto;
+use Zone\Wildduck\Dto\Authentication\VerifyLoginResponseDto;
 use Zone\Wildduck\Dto\Shared\SuccessResponseDto;
 use Zone\Wildduck\Dto\User\UserInfoResponseDto;
 use Zone\Wildduck\Exception\ApiConnectionException;
@@ -108,6 +110,30 @@ class AuthenticationService extends AbstractService
             $this->buildPath('/users/%s/revoke-auth-token', $userId),
             new RevokeAuthTokenRequestDto($tokenHash),
             RevokeAuthTokenResponseDto::class,
+            $opts
+        );
+    }
+
+    /**
+     * Verify a user's password without issuing a credential
+     *
+     * @param string $userId
+     * @param string $password
+     * @param array|null $opts
+     * @return VerifyLoginResponseDto
+     * @throws ApiConnectionException
+     * @throws AuthenticationFailedException
+     * @throws InvalidAccessTokenException
+     * @throws RequestFailedException
+     * @throws ValidationException
+     */
+    public function verifyLogin(string $userId, string $password, array|null $opts = null): VerifyLoginResponseDto
+    {
+        return $this->requestDto(
+            'post',
+            $this->buildPath('/users/%s/verify-login', $userId),
+            new VerifyLoginRequestDto($password),
+            VerifyLoginResponseDto::class,
             $opts
         );
     }
