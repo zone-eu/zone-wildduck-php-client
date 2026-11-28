@@ -30,7 +30,7 @@ final class ValidateTotpResponseDto implements ResponseDtoInterface
 
         return new self(
             success: $data['success'],
-            token: $data['token'],
+            token: $data['token'] ?? null,
         );
     }
 }
