@@ -147,7 +147,6 @@ class UserServiceIntegrationTest extends IntegrationTestCase
         $createResult = $this->client->users()->create($createDto);
         $this->createdUserId = $createResult->id;
 
-        // Logout user (invalidate all sessions)
         $logoutDto = new \Zone\Wildduck\Dto\User\LogoutUserRequestDto(
             reason: 'Test logout'
         );
@@ -173,7 +172,6 @@ class UserServiceIntegrationTest extends IntegrationTestCase
         $createResult = $this->client->users()->create($createDto);
         $this->createdUserId = $createResult->id;
 
-        // Reset password (generates a new temporary password)
         $resetDto = new \Zone\Wildduck\Dto\User\ResetPasswordRequestDto(
             validAfter: null
         );
@@ -182,7 +180,6 @@ class UserServiceIntegrationTest extends IntegrationTestCase
 
         $this->assertInstanceOf(\Zone\Wildduck\Dto\User\ResetPasswordResponseDto::class, $resetResult);
         $this->assertTrue($resetResult->success);
-        // The response contains the new temporary password
         $this->assertNotEmpty($resetResult->password);
     }
 
@@ -234,7 +231,6 @@ class UserServiceIntegrationTest extends IntegrationTestCase
         ));
         $this->assertTrue($deleteResult->success);
 
-        // Cancel deletion (used after marking user for deletion)
         $cancelResult = $this->client->users()->cancelDeletion($this->createdUserId);
         $this->assertTrue($cancelResult->success);
     }
@@ -257,7 +253,6 @@ class UserServiceIntegrationTest extends IntegrationTestCase
         $deleteResult = $this->client->users()->delete($this->createdUserId);
         $this->assertTrue($deleteResult->success);
 
-        // Get restore info (should work for recently deleted user)
         $restoreInfo = $this->client->users()->getRestoreInfo($this->createdUserId);
 
         $this->assertInstanceOf(\Zone\Wildduck\Dto\User\RestoreUserInfoDto::class, $restoreInfo);

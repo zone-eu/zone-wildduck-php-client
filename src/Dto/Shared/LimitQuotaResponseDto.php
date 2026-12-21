@@ -7,10 +7,6 @@ namespace Zone\Wildduck\Dto\Shared;
 use Zone\Wildduck\Dto\ResponseDtoInterface;
 use Zone\Wildduck\Exception\DtoValidationException;
 
-/**
- * Per-user limit entry DTO: a resolved limit with an optional usage counter
- * and, for time-windowed limits, a reset time to live
- */
 readonly class LimitQuotaResponseDto implements ResponseDtoInterface
 {
     public function __construct(

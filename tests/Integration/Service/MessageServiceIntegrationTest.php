@@ -327,7 +327,6 @@ class MessageServiceIntegrationTest extends IntegrationTestCase
         );
         $this->createdMailboxId = $this->createTestMailbox($this->createdUserId, 'Test Folder');
 
-        // Upload a message with attachment (RFC822 format with base64 encoded attachment)
         $boundary = "----=_Part_" . uniqid();
         $rawMessage = "From: sender@example.com\r\n"
             . "To: recipient@example.com\r\n"
@@ -385,7 +384,6 @@ class MessageServiceIntegrationTest extends IntegrationTestCase
 
     public function testDeleteOutbound(): void
     {
-        // Setup - This test creates an outbound message by submitting a draft or forwarding
         $this->createdUserId = $this->createTestUser(
             $this->generateUniqueUsername(),
             'TestPassword123!',

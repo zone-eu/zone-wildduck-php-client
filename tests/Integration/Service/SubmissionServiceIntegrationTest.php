@@ -59,7 +59,6 @@ class SubmissionServiceIntegrationTest extends IntegrationTestCase
         $this->assertTrue($result->success);
         $this->assertNotEmpty($result->message);
 
-        // The message array should have an ID
         $this->assertArrayHasKey('id', $result->message);
         $this->assertNotEmpty($result->message['id']);
     }
@@ -112,7 +111,6 @@ class SubmissionServiceIntegrationTest extends IntegrationTestCase
 
         $this->createdUserId = $this->createTestUser($username, $password, $email);
 
-        // Submit as draft (not sent immediately)
         $fromRecipient = new RecipientRequestDto(
             address: $email
         );

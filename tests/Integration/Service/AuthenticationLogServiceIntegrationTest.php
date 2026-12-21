@@ -59,7 +59,6 @@ class AuthenticationLogServiceIntegrationTest extends IntegrationTestCase
         // Verify we got results
         $this->assertInstanceOf(AuthlogPaginatedResponseDto::class, $authLogs);
 
-        // There should be at least one log entry (from our authentication attempt)
         if ($authLogs->total > 0) {
             $this->assertNotEmpty($authLogs->results);
             $this->assertGreaterThan(0, $authLogs->total);
@@ -91,7 +90,6 @@ class AuthenticationLogServiceIntegrationTest extends IntegrationTestCase
         // Wait for log to be recorded
         usleep(500000); // 0.5 seconds
 
-        // List authentication logs to get an event ID
         $listDto = new AuthLogListRequestDto(
             limit: 1
         );
@@ -112,7 +110,6 @@ class AuthenticationLogServiceIntegrationTest extends IntegrationTestCase
             $this->assertNotEmpty($event->action);
             $this->assertNotEmpty($event->created);
         } else {
-            // If no logs exist, just verify the endpoint works without errors
             $this->assertInstanceOf(AuthlogPaginatedResponseDto::class, $authLogs);
         }
     }
@@ -133,7 +130,6 @@ class AuthenticationLogServiceIntegrationTest extends IntegrationTestCase
             scope: 'master'
         );
 
-        // First authentication attempt
         try {
             $this->client->authentication()->authenticate($authDto);
         } catch (\Exception $e) {
@@ -176,7 +172,6 @@ class AuthenticationLogServiceIntegrationTest extends IntegrationTestCase
 
         $this->createdUserId = $this->createTestUser($username, $password, $email);
 
-        // List authentication logs immediately (should be empty or minimal)
         $listDto = new AuthLogListRequestDto(
             limit: 25
         );

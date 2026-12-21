@@ -142,7 +142,6 @@ class ArchiveServiceIntegrationTest extends IntegrationTestCase
         $this->deleteMessage($this->createdUserId, $inbox->id, $messageId2);
 
         // Restore all archived messages within a date range
-        // Use a wide date range to catch our messages
         $restoreDto = new RestoreArchivedMessagesRequestDto(
             start: '2026-01-01T00:00:00.000Z',
             end: '2026-01-31T23:59:59.999Z'
@@ -199,7 +198,6 @@ class ArchiveServiceIntegrationTest extends IntegrationTestCase
         $this->assertInstanceOf(PaginatedResultDto::class, $page1);
         $this->assertGreaterThan(0, $page1->total);
 
-        // Verify we got results (may be limited by the limit parameter)
         $this->assertNotEmpty($page1->results);
     }
 }

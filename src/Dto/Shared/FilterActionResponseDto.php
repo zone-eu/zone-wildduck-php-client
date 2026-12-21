@@ -6,9 +6,6 @@ namespace Zone\Wildduck\Dto\Shared;
 
 use Zone\Wildduck\Dto\ResponseDtoInterface;
 
-/**
- * Filter action DTO defining what to do with matched messages
- */
 final class FilterActionResponseDto implements ResponseDtoInterface
 {
     public function __construct(

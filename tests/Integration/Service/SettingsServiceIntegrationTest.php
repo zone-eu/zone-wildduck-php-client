@@ -19,9 +19,6 @@ class SettingsServiceIntegrationTest extends IntegrationTestCase
     protected function tearDown(): void
     {
         if ($this->createdSettingKey !== null) {
-            // Note: Settings service might not have a delete method
-            // Settings are typically persistent configuration
-            // We just clean up the reference
             $this->createdSettingKey = null;
         }
 
@@ -35,7 +32,6 @@ class SettingsServiceIntegrationTest extends IntegrationTestCase
 
         $this->assertInstanceOf(SettingsListResponseDto::class, $settings);
 
-        // Settings list may be empty or contain default settings
         if (count($settings->settings) > 0) {
             foreach ($settings->settings as $setting) {
                 $this->assertInstanceOf(SettingDto::class, $setting);

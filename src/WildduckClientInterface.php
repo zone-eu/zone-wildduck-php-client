@@ -49,7 +49,6 @@ interface WildduckClientInterface
     public function request(string $method, string $path, array|string|null $params, array|RequestOptions|null $opts, bool $fileUpload = false): ApiResponse|string;
 
     /**
-     * Sends a streaming request to Wildduck's API (for EventSource).
      *
      * @param string $method the HTTP method
      * @param string $path the path of the request

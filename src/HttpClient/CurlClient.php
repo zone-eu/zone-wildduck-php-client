@@ -274,7 +274,6 @@ class CurlClient implements ClientInterface
     }
 
     /**
-     * @param array $opts cURL options
      * @param string $absUrl
      * @return array
      * @throws ApiConnectionException

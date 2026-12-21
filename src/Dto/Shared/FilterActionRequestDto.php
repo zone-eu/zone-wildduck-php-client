@@ -7,9 +7,6 @@ namespace Zone\Wildduck\Dto\Shared;
 use Zone\Wildduck\Dto\RequestDtoInterface;
 use Zone\Wildduck\Exception\DtoValidationException;
 
-/**
- * Filter action DTO defining what to do with matched messages
- */
 final class FilterActionRequestDto implements RequestDtoInterface
 {
     public function __construct(

@@ -47,10 +47,8 @@ class TwoFactorAuthenticationServiceIntegrationTest extends IntegrationTestCase
         $this->assertNotEmpty($result->seed);
         $this->assertNotEmpty($result->qrcode);
 
-        // Verify seed format (should be a base32 encoded string)
         $this->assertMatchesRegularExpression('/^[A-Z2-7]+$/', $result->seed);
 
-        // Verify QR code is a data URI
         $this->assertStringStartsWith('data:image/png;base64,', $result->qrcode);
     }
 
@@ -63,12 +61,10 @@ class TwoFactorAuthenticationServiceIntegrationTest extends IntegrationTestCase
 
         $this->createdUserId = $this->createTestUser($username, $password, $address);
 
-        // Try to disable TOTP (should succeed even if not enabled, or throw expected error)
         try {
             $result = $this->client->twoFactor()->disableTOTPAuth($this->createdUserId);
             $this->assertTrue($result->success);
         } catch (\Zone\Wildduck\Exception\RequestFailedException $e) {
-            // Expected if 2FA TOTP is not enabled
             $this->assertStringContainsString('2FA TOTP is not already disabled', $e->getMessage());
         }
     }
@@ -118,7 +114,6 @@ class TwoFactorAuthenticationServiceIntegrationTest extends IntegrationTestCase
 
         $this->createdUserId = $this->createTestUser($username, $password, $address);
 
-        // Get WebAuthn credentials (should be empty for new user)
         $result = $this->client->twoFactor()->webAuthNCredentials($this->createdUserId);
 
         $this->assertInstanceOf(WebAuthnCredentialsResponseDto::class, $result);
@@ -154,7 +149,6 @@ class TwoFactorAuthenticationServiceIntegrationTest extends IntegrationTestCase
 
         $this->createdUserId = $this->createTestUser($username, $password, $address);
 
-        // Disable TOTP (may fail if not enabled)
         try {
             $totpResult = $this->client->twoFactor()->disableTOTPAuth($this->createdUserId);
             $this->assertTrue($totpResult->success);
@@ -252,7 +246,6 @@ class TwoFactorAuthenticationServiceIntegrationTest extends IntegrationTestCase
             $result2 = $this->client->twoFactor()->enableCustom($this->createdUserId, $enableDto);
             $this->assertTrue($result2->success);
         } catch (\Zone\Wildduck\Exception\RequestFailedException $e) {
-            // Expected - already enabled
             $this->assertStringContainsString('already enabled', $e->getMessage());
         }
 

@@ -38,7 +38,6 @@ class ApplicationPasswordServiceIntegrationTest extends IntegrationTestCase
         $this->createdUserId = $this->createTestUser($username, $password, $address);
 
         // Create an application password
-        // Note: Not providing a custom password - let API generate it
         $createDto = new CreateApplicationPasswordRequestDto(
             description: 'Test App Password',
             scopes: ['imap', 'smtp']

@@ -33,7 +33,6 @@ class AutoreplyServiceIntegrationTest extends IntegrationTestCase
 
         $this->createdUserId = $this->createTestUser($username, $password, $email);
 
-        // Initially, get autoreply (should be disabled or not set)
         $initialAutoreply = $this->client->autoreplies()->get($this->createdUserId);
         $this->assertInstanceOf(AutoreplyResponseDto::class, $initialAutoreply);
         $this->assertTrue($initialAutoreply->success);
