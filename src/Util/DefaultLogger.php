@@ -6,10 +6,6 @@ use AllowDynamicProperties;
 use BadMethodCallException;
 use Override;
 
-/**
- * A very basic implementation of LoggerInterface that has just enough
- * functionality that it can be the default for this library.
- */
 #[AllowDynamicProperties]
 class DefaultLogger implements LoggerInterface
 {

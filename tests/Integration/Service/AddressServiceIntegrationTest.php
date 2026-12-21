@@ -123,7 +123,7 @@ class AddressServiceIntegrationTest extends IntegrationTestCase
         $createDto = new \Zone\Wildduck\Dto\Address\CreateForwardedAddressRequestDto(
             address: $forwardedAddress,
             targets: $targetAddresses,
-            forwards: null, // Don't specify forwards limit
+            forwards: null,
             autoreply: null
         );
 

@@ -191,7 +191,6 @@ abstract class AbstractService
     }
 
     /**
-     * Stream a request to the API (for EventSource streams)
      *
      * @param string $method
      * @param string $path

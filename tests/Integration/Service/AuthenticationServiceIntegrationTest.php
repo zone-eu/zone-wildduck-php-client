@@ -81,7 +81,6 @@ class AuthenticationServiceIntegrationTest extends IntegrationTestCase
         $userResult = $this->client->users()->create($createUserDto);
         $this->createdUserId = $userResult->id;
 
-        // Try to authenticate with wrong password - should throw exception
         $authDto = new AuthenticateRequestDto(
             username: $username,
             password: 'WrongPassword123!',

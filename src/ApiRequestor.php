@@ -454,7 +454,6 @@ class ApiRequestor
     }
 
     /**
-     * @param string $rbody a JSON string
      * @param int $rcode
      * @param array $resp
      *
@@ -492,7 +491,6 @@ class ApiRequestor
      *
      * @param string $code
      * @param string $error
-     * @param int $rCode - The wildduck http response code
      * @throws InvalidAccessTokenException
      * @throws AuthenticationFailedException
      * @throws MasterTokenNotEligibleException

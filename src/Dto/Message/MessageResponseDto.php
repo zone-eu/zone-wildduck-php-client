@@ -28,11 +28,9 @@ readonly class MessageResponseDto implements ResponseDtoInterface
      * @param RecipientResponseDto[] $cc
      * @param RecipientResponseDto[] $bcc
      * @param RecipientResponseDto[] $replyTo
-     * @param string[] $html
      * @param AttachmentResponseDto[] $attachments
      * @param FileResponseDto[] $files
      * @param OutboundResponseDto[] $outbound
-     * @param string[] $forwardTargets
      * @param array<string, mixed>|null $metaData Custom metadata
      * @param string[]|null $html
      * @param string[] $references

@@ -141,7 +141,7 @@ class StreamRequest
         return new StreamedResponse($callback, 200, [
             'Content-Type' => 'text/event-stream',
             'Cache-Control' => 'no-cache',
-            'X-Accel-Buffering' => 'no', // Disable FastCGI Buffering on Nginx
+            'X-Accel-Buffering' => 'no',
             'Transfer-Encoding' => 'chunked',
 
             // CORS - TODO: Make configurable

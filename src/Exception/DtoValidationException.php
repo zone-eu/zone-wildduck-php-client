@@ -6,10 +6,6 @@ namespace Zone\Wildduck\Exception;
 
 use InvalidArgumentException;
 
-/**
- * Exception thrown when DTO validation fails during construction or fromArray() calls.
- * Provides structured error information about which field failed validation and why.
- */
 class DtoValidationException extends InvalidArgumentException
 {
     public function __construct(

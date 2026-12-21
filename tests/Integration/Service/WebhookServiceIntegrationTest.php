@@ -75,7 +75,6 @@ class WebhookServiceIntegrationTest extends IntegrationTestCase
 
     public function testListEmptyWebhooks(): void
     {
-        // List webhooks (may be empty or contain existing webhooks)
         $webhooks = $this->client->webhooks()->all();
 
         $this->assertInstanceOf(PaginatedResultDto::class, $webhooks);
